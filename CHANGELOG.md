@@ -1,3 +1,19 @@
+# [0.11.0](https://github.com/labcabrera/rmu-mfe-strategic/compare/0.10.0...0.11.0) (2026-12-07)
+
+
+### Bug Fixes
+
+* faction history follows the gold spent on recruits ([c047067](https://github.com/labcabrera/rmu-mfe-strategic/commit/c0470677d081493cb7c9d60ca941d498b87f8e1d))
+
+
+### Features
+
+* calendar above the chronicle and no technical info in the game view ([42b160f](https://github.com/labcabrera/rmu-mfe-strategic/commit/42b160fc6afde11243934d2b93c5816fb2daf7a7))
+* character list table, actions menu and equipment layout ([00f034a](https://github.com/labcabrera/rmu-mfe-strategic/commit/00f034aedf5d0f2252b64b5bbf1f296f282e9515))
+* item information dialog in the inventory ([5f028d1](https://github.com/labcabrera/rmu-mfe-strategic/commit/5f028d1988dbc457aba87be0447bde9c4cca3819))
+* starting gold of a warband faction from its game, for masters only ([d2ba860](https://github.com/labcabrera/rmu-mfe-strategic/commit/d2ba8603998f06d27f3dea879864409e18676a16))
+* warband mode with recruits of a faction ([411402e](https://github.com/labcabrera/rmu-mfe-strategic/commit/411402e925fe29df005107e77e1d7fbf249ee8eb))
+
 # [0.10.0](https://github.com/labcabrera/rmu-mfe-strategic/compare/0.9.0...0.10.0) (2026-11-11)
 
 
