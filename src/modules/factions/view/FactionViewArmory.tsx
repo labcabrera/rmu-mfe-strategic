@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
@@ -31,6 +32,9 @@ export default function FactionViewArmory({
   const navigate = useNavigate();
   const { view, refresh } = useHolder('faction', faction.id);
   const holder = { kind: 'faction' as const, id: faction.id };
+  // The history also follows the gold spent outside the armory, as the recruits of a warband (workspace spec 116)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const ledgerKey = useMemo(() => ({}), [view, faction.management.availableGold]);
   const onChanged = () => {
     refresh();
     onGoldChanged();
@@ -68,7 +72,7 @@ export default function FactionViewArmory({
               rsql={`holderIds==${faction.id}`}
               perspective={holder}
               names={holderNames(view)}
-              refreshKey={view}
+              refreshKey={ledgerKey}
             />
           ) : (
             <LoadingState />
