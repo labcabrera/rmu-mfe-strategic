@@ -25,6 +25,7 @@ import {
   useApiNotify,
 } from '@labcabrera-rmu/rmu-react-shared-lib';
 import CharacterItemModifiersDialog from './CharacterItemModifiersDialog';
+import ItemInfoDialog from './ItemInfoDialog';
 import ItemLedgerList from './ItemLedgerList';
 import {
   CutGemDialog,
@@ -57,7 +58,8 @@ type Operation =
   | 'magic'
   | 'gem'
   | 'cut'
-  | 'settings';
+  | 'settings'
+  | 'info';
 
 export const isRepairable = (item: StrategicItem) =>
   !item.condition?.unrepairable && (!!item.condition?.broken || (item.condition?.breakagePenalty ?? 0) < 0);
@@ -70,7 +72,7 @@ export const holderNames = (view: HolderView): Record<string, string> => ({
 });
 
 /**
- * The items of a character or of a faction armory (spec 023, decision 13) with the operations on each one: carry or
+ * The items of a character or of a faction armory (spec 023, decision 13) with the operations on each one: see what it is (a click on its row), carry or
  * store (a character), use a healing herb (spec 062), give, sell, repair, poison a weapon (spec 042), the magic and
  * charges of an item, cut a gem or set gems in an item (spec 067), modifiers, history and discard. The gold coins are
  * shown apart.
@@ -197,6 +199,7 @@ const HolderInventory: FC<{
       <ItemInventory
         items={view.items}
         actions={actions}
+        onSelect={(item) => setOperation({ kind: 'info', item })}
         equippedIds={equippedIds}
         equippedSlots={equippedSlots}
         highlightedId={highlightedId}
@@ -229,6 +232,13 @@ const HolderInventory: FC<{
       {operation?.kind === 'cut' && <CutGemDialog item={operation.item} onClose={close} onChange={() => done()} />}
       {operation?.kind === 'settings' && (
         <GemSettingsDialog item={operation.item} view={view} onClose={close} onChange={changed('settings')} />
+      )}
+      {operation?.kind === 'info' && (
+        <ItemInfoDialog
+          item={operation.item}
+          slotLabel={equippedSlots?.[operation.item.id] ? t(equippedSlots[operation.item.id]) : undefined}
+          onClose={close}
+        />
       )}
       {operation?.kind === 'history' && (
         <RmuDialog open maxWidth="md" title={t('item-history', { name: operation.item.name })} onClose={close}>
