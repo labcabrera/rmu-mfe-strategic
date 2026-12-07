@@ -25,6 +25,9 @@ const KIND_COLORS: Record<string, 'default' | 'primary' | 'secondary' | 'success
   'gold-transfer': 'default',
   // Spec 062: the doses of a herb search
   found: 'success',
+  // Workspace spec 116: what a warband pays for its recruits
+  recruit: 'primary',
+  'recruit-reroll': 'default',
 };
 
 /**

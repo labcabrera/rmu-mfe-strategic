@@ -18,7 +18,12 @@ import { GameOptionField } from '../GameOptionHint';
 import { GameFormSectionProps, gridSize, wideSize } from './game-form-section';
 
 type BooleanOption =
-  'intenseTraining' | 'allowSavingDevPoints' | 'bonusDevPointsCapAtCreation' | 'openRounds' | 'talentPurchaseRules';
+  | 'intenseTraining'
+  | 'allowSavingDevPoints'
+  | 'bonusDevPointsCapAtCreation'
+  | 'openRounds'
+  | 'talentPurchaseRules'
+  | 'warbandMode';
 
 /** One switch of the game options; the option key doubles as the label and hint key. */
 const OptionSwitch: FC<{
@@ -222,6 +227,43 @@ const GameSettingsSection: FC<GameFormSectionProps> = ({ formData, setFormData }
           formData={formData}
           onChange={handleOptionsChange}
         />
+        <OptionSwitch option="warband-mode" field="warbandMode" formData={formData} onChange={handleOptionsChange} />
+        {formData.options.warbandMode && (
+          <>
+            <Grid size={gridSize}>
+              <GameOptionField
+                option="warband-starting-gold"
+                label={t('warband-starting-gold')}
+                defaultValue={DEFAULT_OPTIONS.warbandStartingGold}
+              >
+                <NumericInput
+                  label={t('warband-starting-gold')}
+                  name="warbandStartingGold"
+                  value={formData.options.warbandStartingGold ?? DEFAULT_OPTIONS.warbandStartingGold}
+                  onChange={(e) => handleOptionsChange('warbandStartingGold', e || 0)}
+                  maxFractionDigits={2}
+                  allowNegatives={false}
+                />
+              </GameOptionField>
+            </Grid>
+            <Grid size={gridSize}>
+              <GameOptionField
+                option="warband-reroll-cost"
+                label={t('warband-reroll-cost')}
+                defaultValue={DEFAULT_OPTIONS.warbandRerollCost}
+              >
+                <NumericInput
+                  label={t('warband-reroll-cost')}
+                  name="warbandRerollCost"
+                  value={formData.options.warbandRerollCost ?? DEFAULT_OPTIONS.warbandRerollCost}
+                  onChange={(e) => handleOptionsChange('warbandRerollCost', e || 0)}
+                  maxFractionDigits={2}
+                  allowNegatives={false}
+                />
+              </GameOptionField>
+            </Grid>
+          </>
+        )}
       </Grid>
     </Section>
   );

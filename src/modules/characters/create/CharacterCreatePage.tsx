@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from 'react-oidc-context';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import OutboundIcon from '@mui/icons-material/Outbound';
-import { Grid, IconButton, Badge, Box, Typography } from '@mui/material';
+import { Alert, Grid, IconButton, Badge, Box, Typography } from '@mui/material';
 import {
   Character,
   createCharacter,
@@ -15,6 +15,7 @@ import {
   Faction,
   fetchCultures,
   fetchFaction,
+  fetchRecruits,
   fetchFullPage,
   fetchRaces,
   fetchSkills,
@@ -52,7 +53,7 @@ import CharacterCreateBoostOptionsDialog, {
 } from './CharacterCreateBoostOptionsDialog';
 import CharacterCreateCulture, { initialCultureRows } from './CharacterCreateCulture';
 import CharacterCreateLore from './CharacterCreateLore';
-import CharacterCreateMainForm from './CharacterCreateMainForm';
+import CharacterCreateMainForm, { withRace } from './CharacterCreateMainForm';
 import CharacterCreatePointBuy, { pointBuySpent } from './CharacterCreatePointBuy';
 import CharacterCreateProfessionalSkills from './CharacterCreateProfessionalSkills';
 import CharacterCreateSkillCosts from './CharacterCreateSkillCosts';
@@ -193,6 +194,8 @@ export default function CharacterCreatePage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const gameId = searchParams.get('gameId') || undefined;
   const factionId = searchParams.get('factionId') || undefined;
+  // Workspace spec 116: the recruit of the warband this character is created from
+  const recruitId = searchParams.get('recruitId') || undefined;
   const initialFaction: Faction | undefined = location.state?.faction;
   const gameState = useEntity<StrategicGame>(gameId, (id) => fetchStrategicGame(id, auth), { onError: notify.error });
   const factionState = useEntity<Faction>(factionId, (id) => fetchFaction(id, auth), {
@@ -214,7 +217,18 @@ export default function CharacterCreatePage() {
   const [cultureRows, setCultureRows] = useState<CultureAssignmentRow[]>([]);
 
   const powerLevel = resolvePowerLevel(game?.powerLevel);
-  const pointBuy = resolveOptions(game?.options).statGeneration === 'point-buy';
+  const warband = resolveOptions(game?.options).warbandMode;
+  // The stats of a recruit were rolled by the server: neither a point budget nor new rolls here
+  const pointBuy = !recruitId && !warband && resolveOptions(game?.options).statGeneration === 'point-buy';
+
+  const recruitsQuery = useQuery({
+    queryKey: ['faction-recruits', factionId],
+    queryFn: () => fetchRecruits(factionId!, auth),
+    enabled: !!recruitId && !!factionId,
+    gcTime: 0,
+  });
+  const recruit = recruitId ? recruitsQuery.data?.find((each) => each.id === recruitId) : undefined;
+  const recruitMissing = !!recruitId && (!factionId || (!!recruitsQuery.data && !recruit));
 
   const statBonusFormData = useMemo<StatBonusFormData>(() => {
     const bonuses: StatBonusFormData = {};
@@ -261,6 +275,7 @@ export default function CharacterCreatePage() {
     !!formData.level &&
     statsValid &&
     pointBuyValid &&
+    (recruitId ? !!recruit : !warband) &&
     (!culture || isCultureValid(cultureValidation));
 
   const onCreate = () => {
@@ -296,6 +311,25 @@ export default function CharacterCreatePage() {
   useEffect(() => {
     if (racesQuery.error) notify.error(racesQuery.error);
   }, [racesQuery.error]);
+
+  useEffect(() => {
+    if (recruitsQuery.error) notify.error(recruitsQuery.error);
+  }, [recruitsQuery.error]);
+
+  // The race, the level and the stats of the recruit; the boosts and swaps of the power level are applied over them
+  useEffect(() => {
+    if (!recruit) return;
+    const race = races.find((each) => each.id === recruit.raceId);
+    if (!race) return;
+    setSelectedRace(race);
+    setFormData((prev) => {
+      const statistics = { ...prev.statistics };
+      STATS.forEach((key) => {
+        statistics[key] = { ...statistics[key], ...recruit.statistics[key] };
+      });
+      return withRace({ ...prev, recruitId: recruit.id, level: recruit.level, statistics }, race);
+    });
+  }, [recruit, races]);
 
   useEffect(() => {
     if (game) setStatBudget(initialStatCreationBudget(game));
@@ -369,6 +403,11 @@ export default function CharacterCreatePage() {
       }
     >
       <Grid container spacing={2}>
+        {(recruitMissing || (warband && !recruitId)) && (
+          <Grid size={12}>
+            <Alert severity="warning">{t(recruitMissing ? 'recruit-missing' : 'recruit-required')}</Alert>
+          </Grid>
+        )}
         <Grid size={12}>
           <Section title={t('character')}>
             <CharacterCreateMainForm
@@ -379,6 +418,7 @@ export default function CharacterCreatePage() {
               races={races}
               setSelectedRace={setSelectedRace}
               profession={profession}
+              recruited={!!recruitId}
             />
           </Section>
         </Grid>
@@ -387,7 +427,7 @@ export default function CharacterCreatePage() {
             title={t('statistics')}
             actions={
               <>
-                <RefreshButton onClick={onRandomStats} />
+                {!recruitId && !warband && <RefreshButton onClick={onRandomStats} />}
                 {!pointBuy && (
                   <Badge badgeContent={statBudget.boosts + statBudget.swaps + statBudget.gainRolls} color="success">
                     <IconButton
@@ -410,7 +450,9 @@ export default function CharacterCreatePage() {
                         min: powerLevel.statRandomMin,
                         points: powerLevel.statPoints,
                       })
-                    : t('stat-generation-roll-help', { min: powerLevel.statRandomMin })}
+                    : t(recruitId ? 'recruit-stats-help' : 'stat-generation-roll-help', {
+                        min: powerLevel.statRandomMin,
+                      })}
                 </Typography>
               </Grid>
               {pointBuy && (
