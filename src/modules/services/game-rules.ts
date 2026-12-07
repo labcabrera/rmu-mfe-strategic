@@ -120,6 +120,9 @@ export const DEFAULT_OPTIONS: Required<StrategicGameOptions> = {
   openRounds: true,
   talentPurchaseRules: false,
   startingWealth: 'none',
+  warbandMode: false,
+  warbandStartingGold: 75,
+  warbandRerollCost: 5,
 };
 
 /** Ranks of a skill that can be developed in a single level without intense training (Core Law §3). */

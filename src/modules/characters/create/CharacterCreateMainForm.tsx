@@ -18,6 +18,32 @@ import NameTextField from '../../shared/inputs/NameTextField';
 
 const gridFormSize = { xs: 12, sm: 12, md: 6, lg: 6, xl: 4 };
 
+/** The character being created with a race: its size, average height and weight, stride and racial stat bonuses. */
+export const withRace = (data: CreateCharacterDto, race: Race): CreateCharacterDto => {
+  const statistics = { ...data.statistics };
+  STATS.forEach((key) => {
+    statistics[key] = { ...statistics[key], racial: race.stats[key] };
+  });
+  // The form carries more than the type of the request declares (the name of the race, the racial stride)
+  const next = {
+    ...data,
+    info: {
+      ...data.info,
+      raceId: race.id,
+      raceName: race.name,
+      sizeId: race.sizeId,
+      height: race.averageHeight.male,
+      weight: race.averageWeight.male,
+    },
+    movement: {
+      ...data.movement,
+      strideRacialBonus: race.strideBonus,
+    },
+    statistics,
+  };
+  return next as CreateCharacterDto;
+};
+
 const CharacterCreateMainForm: FC<{
   formData: CreateCharacterDto;
   setFormData: Dispatch<SetStateAction<CreateCharacterDto>>;
@@ -26,33 +52,16 @@ const CharacterCreateMainForm: FC<{
   selectedRace?: Race;
   races: Race[];
   profession: Profession | undefined;
-}> = ({ formData, setFormData, setProfession, setSelectedRace, selectedRace, races, profession }) => {
+  /** Workspace spec 116: created from a recruit, whose race and level were paid and do not change. */
+  recruited?: boolean;
+}> = ({ formData, setFormData, setProfession, setSelectedRace, selectedRace, races, profession, recruited }) => {
   const { t } = useTranslation();
   const notify = useApiNotify();
 
   const onRaceChange = (race: Race) => {
     if (!race) return;
     setSelectedRace(race);
-    const stats = { ...formData.statistics };
-    STATS.forEach((key) => {
-      stats[key] = { ...stats[key], racial: race.stats[key] };
-    });
-    setFormData((prevState) => ({
-      ...prevState,
-      info: {
-        ...prevState.info,
-        raceId: race.id,
-        raceName: race.name,
-        sizeId: race.sizeId,
-        height: race.averageHeight.male,
-        weight: race.averageWeight.male,
-      },
-      movement: {
-        ...prevState.movement,
-        strideRacialBonus: race.strideBonus,
-      },
-      statistics: stats,
-    }));
+    setFormData((prevState) => withRace(prevState, race));
   };
 
   const onProfessionChange = (professionId: string, profession: Profession | undefined) => {
@@ -110,6 +119,7 @@ const CharacterCreateMainForm: FC<{
           races={races}
           value={formData.info.raceId}
           onChange={(_, race) => race && onRaceChange(race)}
+          disabled={recruited}
           required
         />
       </Grid>
@@ -148,6 +158,7 @@ const CharacterCreateMainForm: FC<{
           onChange={(value) => setFormData((prev) => ({ ...prev, level: value! }))}
           integer
           allowNegatives={false}
+          disabled={recruited}
           error={!formData.level}
         />
       </Grid>

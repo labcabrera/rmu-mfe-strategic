@@ -25,6 +25,9 @@ const KIND_COLORS: Record<string, 'default' | 'primary' | 'secondary' | 'success
   'gold-transfer': 'default',
   // Spec 062: the doses of a herb search
   found: 'success',
+  // Workspace spec 116: what a warband pays for its recruits
+  recruit: 'primary',
+  'recruit-reroll': 'default',
 };
 
 /**
@@ -37,7 +40,9 @@ const ItemLedgerList: FC<{
   names?: Record<string, string>;
   /** Changes when an operation is done, to load the list again. */
   refreshKey?: unknown;
-}> = ({ rsql, perspective, names = {}, refreshKey }) => {
+  /** Entries shown until the user asks for all of them; the whole list when it is not given. */
+  preview?: number;
+}> = ({ rsql, perspective, names = {}, refreshKey, preview }) => {
   const auth = useAuth();
   const { t, i18n } = useTranslation();
   const notify = useApiNotify();
@@ -55,6 +60,8 @@ const ItemLedgerList: FC<{
     placeholderData: keepPreviousData,
   });
   const entries = query.data?.pages.flatMap((page) => page.content);
+  const [expanded, setExpanded] = useState(false);
+  const folded = preview !== undefined && !expanded;
 
   useEffect(() => {
     if (query.error) notify.error(query.error);
@@ -69,7 +76,7 @@ const ItemLedgerList: FC<{
 
   return (
     <Stack spacing={0.5}>
-      {entries.map((entry) => {
+      {(folded ? entries.slice(0, preview) : entries).map((entry) => {
         const payments = perspective
           ? entry.payments.filter((p) => p.holder.id === perspective.id)
           : entry.payments.filter((p) => p.gold < 0);
@@ -107,7 +114,12 @@ const ItemLedgerList: FC<{
           </Stack>
         );
       })}
-      {query.hasNextPage && (
+      {folded && (entries.length > preview || query.hasNextPage) && (
+        <Button onClick={() => setExpanded(true)} sx={{ alignSelf: 'center' }}>
+          {t('see-all')}
+        </Button>
+      )}
+      {!folded && query.hasNextPage && (
         <Button onClick={() => query.fetchNextPage()} sx={{ alignSelf: 'center' }}>
           {t('load-more')}
         </Button>
