@@ -5,6 +5,7 @@ import { useAuth } from 'react-oidc-context';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   addFactionGold,
+  canManageStrategic,
   createFaction,
   EntityImage,
   ErrorState,
@@ -21,7 +22,9 @@ import {
   useApiNotify,
   useEntity,
 } from '@labcabrera-rmu/rmu-react-shared-lib';
+import { resolveOptions } from '../../services/game-rules';
 import StrategicGameRequired from '../../shared/StrategicGameRequired';
+import { isGameMaster } from '../../shared/permissions';
 import FactionForm from './FactionForm';
 
 const EMPTY_FACTION = {
@@ -74,7 +77,14 @@ export default function FactionFormPage({ mode }: { mode: 'create' | 'edit' }) {
 
   useEffect(() => {
     let data: Faction | undefined;
-    if (mode === 'create' && game.entity) data = { ...EMPTY_FACTION, gameId: game.entity.id };
+    if (mode === 'create' && game.entity) {
+      // Workspace spec 116: in warband mode a new faction starts with the gold the game sets
+      const options = resolveOptions(game.entity.options);
+      const management = options.warbandMode
+        ? { availableGold: options.warbandStartingGold }
+        : EMPTY_FACTION.management;
+      data = { ...EMPTY_FACTION, management, gameId: game.entity.id };
+    }
     if (mode === 'edit' && existing.entity && !formData) data = toFormData(existing.entity);
     if (!data) return;
     setFormData(data);
@@ -93,6 +103,9 @@ export default function FactionFormPage({ mode }: { mode: 'create' | 'edit' }) {
     if (gold !== 0) saved = await addFactionGold(factionId!, gold, auth);
     return saved;
   };
+
+  // Only a master of the game changes the gold of a faction
+  const master = mode === 'create' ? isGameMaster(auth, game.entity) : canManageStrategic(existing.entity);
 
   const onSave = () => {
     if (!formData) return;
@@ -147,7 +160,11 @@ export default function FactionFormPage({ mode }: { mode: 'create' | 'edit' }) {
     >
       {formData ? (
         <>
-          <FactionForm formData={formData} setFormData={setFormData as Dispatch<SetStateAction<Faction>>} />
+          <FactionForm
+            formData={formData}
+            setFormData={setFormData as Dispatch<SetStateAction<Faction>>}
+            goldDisabled={!master}
+          />
           <TechnicalInfo>
             <pre>{JSON.stringify(formData, null, 2)}</pre>
           </TechnicalInfo>
