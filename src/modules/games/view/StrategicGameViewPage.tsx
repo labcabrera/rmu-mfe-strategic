@@ -150,6 +150,7 @@ export default function StrategicGameViewPage() {
 
   return (
     <DetailPage
+      technicalInfo={false}
       breadcrumbs={[
         { name: t('home'), link: '/' },
         { name: t('strategic-module'), link: '/strategic' },
@@ -243,12 +244,6 @@ export default function StrategicGameViewPage() {
             {!member && <StrategicGameViewJoin game={game} />}
             {member && (
               <>
-                <StrategicGameViewCalendar
-                  game={game}
-                  canPassTime={isGameMaster(auth, game)}
-                  onPassTime={() => setPassTimeOpen(true)}
-                  refreshKey={timeLogKey}
-                />
                 <Panel
                   title={t('factions')}
                   extra={
@@ -272,6 +267,12 @@ export default function StrategicGameViewPage() {
                 >
                   <StrategicGameViewTacticalGames tacticalGames={tacticalGames} factions={factions} />
                 </Panel>
+                <StrategicGameViewCalendar
+                  game={game}
+                  canPassTime={isGameMaster(auth, game)}
+                  onPassTime={() => setPassTimeOpen(true)}
+                  refreshKey={timeLogKey}
+                />
                 <ChronicleSection game={game} master={master} />
               </>
             )}
