@@ -1,0 +1,47 @@
+@startuml c4-component
+!include <C4/C4_Component>
+
+title rmu-mfe-strategic - Components
+
+System_Ext(shell, "rmu-mfe-shell", "Host application: sign-in, layout and routes to the remotes.")
+System_Ext(assets, "rmu-mfe-assets", "Static images and translations.")
+System_Ext(strategic_api, "rmu-api-strategic", "Strategic games, factions, characters, items and enchantments.")
+System_Ext(catalog_apis, "Catalog APIs", "rmu-api-core, rmu-api-items, rmu-api-spells and rmu-api-npcs.")
+System_Ext(names_api, "rmu-api-npc-names", "Random names.")
+System_Ext(tactical_api, "rmu-api-tactical", "Tactical games.")
+System_Ext(users_api, "rmu-api-users", "Users and friendships.")
+System_Ext(media_api, "rmu-api-media", "Images uploaded by users.")
+
+System_Boundary(strategic, "rmu-mfe-strategic") {
+  Component(remote, "Remote entry", "Webpack Module Federation", "Exposes the application to the shell as strategic/StrategicApp.")
+  Component(app, "Application and routes", "React Router", "Maps each path under /strategic to a page, loaded on demand.")
+  Component(game_pages, "Game pages", "React, MUI", "List, view and form of strategic games: members, calendar, experience and the chronicle.")
+  Component(faction_pages, "Faction pages", "React, MUI", "List, view and form of factions: players, characters, NPCs and armory.")
+  Component(character_pages, "Character pages", "React, MUI", "List, creation, view and edit of characters: stats, skills, traits, health, items and magic.")
+  Component(economy_pages, "Economy pages", "React, MUI", "Market, workshop and enchantments of a character or a faction.")
+  Component(rules, "Rule modules", "TypeScript", "Pure functions the pages use to preview a result before the API computes it.")
+  Component(shared_lib, "Shared library", "rmu-react-shared-lib", "UI components, API clients, access checks and translation helpers, bundled into the remote.")
+}
+
+Rel(shell, remote, "Loads strategic-app.js and mounts", "Module Federation")
+Rel(remote, app, "Renders")
+Rel(app, game_pages, "Routes to")
+Rel(app, faction_pages, "Routes to")
+Rel(app, character_pages, "Routes to")
+Rel(app, economy_pages, "Routes to")
+Rel(character_pages, rules, "Previews with")
+Rel(economy_pages, rules, "Previews with")
+Rel(game_pages, shared_lib, "Builds its screens and calls the APIs with")
+Rel(faction_pages, shared_lib, "Builds its screens and calls the APIs with")
+Rel(character_pages, shared_lib, "Builds its screens and calls the APIs with")
+Rel(economy_pages, shared_lib, "Builds its screens and calls the APIs with")
+Rel(shared_lib, strategic_api, "Reads and changes games, factions, characters and their items", "REST/HTTPS")
+Rel(shared_lib, catalog_apis, "Reads catalogs, tables, spell lists and NPCs", "REST/HTTPS")
+Rel(shared_lib, names_api, "Asks for a random character name", "REST/HTTPS")
+Rel(shared_lib, tactical_api, "Lists the tactical games of a strategic game", "REST/HTTPS")
+Rel(shared_lib, users_api, "Reads the friends who can join a game or a faction", "REST/HTTPS")
+Rel(shared_lib, media_api, "Lists, uploads and deletes the images of a campaign", "REST/HTTPS")
+Rel(shared_lib, assets, "Loads images and translations", "HTTPS")
+
+SHOW_LEGEND()
+@enduml
