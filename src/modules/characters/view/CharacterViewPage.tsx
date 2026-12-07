@@ -8,6 +8,7 @@ import BackpackIcon from '@mui/icons-material/Backpack';
 import BarChartIcon from '@mui/icons-material/BarChart';
 import CalculateIcon from '@mui/icons-material/Calculate';
 import DashboardIcon from '@mui/icons-material/Dashboard';
+import DownloadIcon from '@mui/icons-material/Download';
 import HealingIcon from '@mui/icons-material/Healing';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
 import SportsMmaIcon from '@mui/icons-material/SportsMma';
@@ -18,7 +19,6 @@ import {
   deleteCharacter,
   DetailPage,
   downloadBlob,
-  DownloadButton,
   enterSx,
   exportCharacter,
   fetchCharacter,
@@ -32,7 +32,6 @@ import {
   levelUpCharacter,
   recalculateCharacter,
   ResourceBar,
-  RmuIconButton,
   SectionNav,
   StatPill,
   updateCharacter,
@@ -217,18 +216,26 @@ export default function CharacterViewPage() {
         canChangeCharacter(auth, entity, strategicGame)
           ? [<LevelUpButton key="level-up" onClick={() => onLevelUp(entity, 'check')} color="success" />]
           : []),
+      ]}
+      menuActions={(entity) => [
         ...(canChangeCharacter(auth, entity, strategicGame)
-          ? [<DownloadButton key="export" tooltip="export" onClick={() => onExport(entity)} />]
+          ? [
+              {
+                key: 'export',
+                label: t('export'),
+                icon: <DownloadIcon fontSize="small" />,
+                onClick: () => onExport(entity),
+              },
+            ]
           : []),
         ...(isAdmin(auth)
           ? [
-              <RmuIconButton
-                key="recalculate"
-                Icon={CalculateIcon}
-                ariaLabel="recalculate-character"
-                tooltip="recalculate-character"
-                onClick={() => onRecalculate(entity)}
-              />,
+              {
+                key: 'recalculate',
+                label: t('recalculate-character'),
+                icon: <CalculateIcon fontSize="small" />,
+                onClick: () => onRecalculate(entity),
+              },
             ]
           : []),
       ]}

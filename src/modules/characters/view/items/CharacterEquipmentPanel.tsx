@@ -80,44 +80,44 @@ export default function CharacterEquipmentPanel({
             alignItems: 'start',
           }}
         >
+          <EquipmentSlots
+            character={character}
+            items={items}
+            hoveredId={hoveredId}
+            onHover={setHoveredId}
+            onClick={(slot) => setDialogEquipSlot(slot)}
+          />
           <Stack spacing={2} sx={{ minWidth: 0 }}>
-            <EquipmentSlots
-              character={character}
-              items={items}
-              hoveredId={hoveredId}
-              onHover={setHoveredId}
-              onClick={(slot) => setDialogEquipSlot(slot)}
-            />
+            <Panel
+              variant="outlined"
+              title={t('inventory')}
+              sx={{ minWidth: 0 }}
+              extra={
+                canManage && (
+                  <CreateMagicItemButton
+                    size="small"
+                    holder={{ kind: 'character', id: character.id }}
+                    gameId={character.gameId}
+                    onChanged={() => onChanged()}
+                  />
+                )
+              }
+            >
+              {view ? (
+                <HolderInventory
+                  view={view}
+                  onChanged={onChanged}
+                  equippedIds={equippedIds}
+                  equippedSlots={equippedSlots}
+                  highlightedId={hoveredId}
+                  onHoverItem={setHoveredId}
+                />
+              ) : (
+                <LoadingState />
+              )}
+            </Panel>
             <StatsPanel character={character} />
           </Stack>
-          <Panel
-            variant="outlined"
-            title={t('inventory')}
-            sx={{ minWidth: 0 }}
-            extra={
-              canManage && (
-                <CreateMagicItemButton
-                  size="small"
-                  holder={{ kind: 'character', id: character.id }}
-                  gameId={character.gameId}
-                  onChanged={() => onChanged()}
-                />
-              )
-            }
-          >
-            {view ? (
-              <HolderInventory
-                view={view}
-                onChanged={onChanged}
-                equippedIds={equippedIds}
-                equippedSlots={equippedSlots}
-                highlightedId={hoveredId}
-                onHoverItem={setHoveredId}
-              />
-            ) : (
-              <LoadingState />
-            )}
-          </Panel>
         </Box>
         {dialogEquipSlot && (
           <CharacterEquipmentDialog
@@ -138,6 +138,7 @@ export default function CharacterEquipmentPanel({
             perspective={view.holder}
             names={holderNames(view)}
             refreshKey={view}
+            preview={5}
           />
         </Panel>
       )}

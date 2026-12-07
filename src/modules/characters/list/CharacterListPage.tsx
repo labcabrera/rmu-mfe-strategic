@@ -4,8 +4,11 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from 'react-oidc-context';
 import { useNavigate } from 'react-router-dom';
 import CasinoOutlinedIcon from '@mui/icons-material/CasinoOutlined';
+import { Stack, Typography } from '@mui/material';
 import {
   Character,
+  DataTableColumn,
+  EntityAvatar,
   Faction,
   FactionPicker,
   fetchCharacters,
@@ -23,6 +26,7 @@ import {
   useListFilters,
   usePagedQuery,
 } from '@labcabrera-rmu/rmu-react-shared-lib';
+import CharacterHealthChips, { healthChips } from '../../shared/chips/CharacterHealthChips';
 import CharacterCard from '../CharacterCard';
 
 const nameOf = (list: { id: string; name: string }[], id: string) => list.find((each) => each.id === id)?.name ?? id;
@@ -76,6 +80,55 @@ export default function CharacterListPage() {
       filters.set('faction', null);
   };
 
+  const open = (character: Character) =>
+    navigate(`/strategic/characters/view/${character.id}`, { state: { character } });
+
+  // The table tells apart characters of the same name by their faction and campaign, which the cards have no room for.
+  const columns: DataTableColumn<Character>[] = [
+    {
+      key: 'name',
+      header: t('name'),
+      render: (character) => (
+        <Stack direction="row" sx={{ alignItems: 'center', gap: 1.5, minWidth: 0 }}>
+          <EntityAvatar name={character.name} imageUrl={character.imageUrl} kind="character" size={36} />
+          <Typography variant="body2" sx={{ fontWeight: 600 }} noWrap>
+            {character.name}
+          </Typography>
+          {healthChips(character, t).length > 0 && <CharacterHealthChips character={character} variant="compact" />}
+        </Stack>
+      ),
+    },
+    { key: 'race', header: t('race'), render: (character) => character.info?.race?.name ?? '' },
+    { key: 'profession', header: t('profession'), render: (character) => t(character.info?.professionId || '') },
+    { key: 'level', header: t('level'), align: 'right', render: (character) => character.experience.level },
+    {
+      key: 'hp',
+      header: t('hp-short'),
+      align: 'right',
+      render: (character) => `${character.hp.current}/${character.hp.max}`,
+    },
+    {
+      key: 'db',
+      header: t('db-short'),
+      align: 'right',
+      render: (character) => character.defense.defensiveBonus,
+    },
+    {
+      key: 'faction',
+      header: t('faction'),
+      render: (character) => (
+        <>
+          <Typography variant="body2" noWrap>
+            {character.faction.name}
+          </Typography>
+          <Typography variant="caption" color="text.secondary" noWrap component="div">
+            {nameOf(games, character.gameId)}
+          </Typography>
+        </>
+      ),
+    },
+  ];
+
   return (
     <ListPage
       breadcrumbs={[
@@ -121,13 +174,8 @@ export default function CharacterListPage() {
           </FilterSection>
         </>
       }
-      collection={{ modes: ['cards'], storageKey: 'strategic.characters' }}
-      renderItem={(character) => (
-        <CharacterCard
-          character={character}
-          onClick={() => navigate(`/strategic/characters/view/${character.id}`, { state: { character } })}
-        />
-      )}
+      collection={{ modes: ['cards', 'table'], storageKey: 'strategic.characters', columns, onSelect: open }}
+      renderItem={(character) => <CharacterCard character={character} onClick={() => open(character)} />}
     />
   );
 }
