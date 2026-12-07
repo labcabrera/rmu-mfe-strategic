@@ -33,64 +33,74 @@ export function StatsPanel({ character }: { character: Character }) {
         />
       </Box>
 
-      <StatGroup
-        title={t('weight')}
-        rows={[
-          // Spec 077 (B1.5): the worn equipment counts too, worn armor scaled to the body it was made for
-          ...(eq.load
-            ? [
-                { label: t('load-worn'), value: `${formatWeight(eq.load.worn)} ${t('lbs')}` },
-                { label: t('load-carried'), value: `${formatWeight(eq.load.carried)} ${t('lbs')}` },
-                { label: t('load-percent'), value: `${formatWeight(eq.load.percent)} %`, hint: t('load-percent-hint') },
-              ]
-            : []),
-          ...(overload > 0
-            ? [{ label: t('overload'), value: `${overload.toFixed(2)} ${t('lbs')}`, tone: 'danger' as const }]
-            : []),
-          { label: t('encumbrance-penalty'), value: eq.encumbrancePenalty, tone: 'penalty' },
-          // Workspace spec 079, D2: Beast of Burden lowers the load penalty but not the one of the dodge
-          ...(eq.dodgeEncumbrancePenalty !== undefined && eq.dodgeEncumbrancePenalty !== eq.encumbrancePenalty
-            ? [
-                {
-                  label: t('dodge-encumbrance'),
-                  value: eq.dodgeEncumbrancePenalty,
-                  tone: 'penalty' as const,
-                  hint: t('dodge-encumbrance-hint'),
-                },
-              ]
-            : []),
-        ]}
-      />
-
-      <StatGroup
-        title={t('armor')}
-        rows={[
-          { label: t('armor-type'), value: getArmorType() },
-          ...(eq.armorEncumbrance !== undefined
-            ? [{ label: t('armor-encumbrance'), value: `${eq.armorEncumbrance} %`, hint: t('armor-encumbrance-hint') }]
-            : []),
-          { label: t('armor-base-penalty'), value: eq.baseManeuverPenalty, tone: 'penalty' },
-          { label: t('maneuver-penalty'), value: eq.maneuverPenalty, tone: 'penalty' },
-        ]}
-      />
-
-      <StatGroup
-        title={t('penalties')}
-        rows={[
-          { label: t('ranged-penalty'), value: eq.rangedPenalty, tone: 'penalty' },
-          { label: t('perception-penalty'), value: eq.perceptionPenalty ?? 0, tone: 'penalty' },
-        ]}
-      />
-
-      <StatGroup
-        title={t('movement')}
-        rows={[
-          { label: t('max-pace'), value: t(character.movement.maxPace) },
-          ...(eq.movementBaseDifficulty
-            ? [{ label: t('movement-base-difficulty'), value: t(`difficulty-${eq.movementBaseDifficulty}`) }]
-            : []),
-        ]}
-      />
+      {/* The groups side by side while there is room: the panel sits under the inventory, across its width. */}
+      <Box sx={{ display: 'grid', columnGap: 3, gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
+        <StatGroup
+          title={t('weight')}
+          rows={[
+            // Spec 077 (B1.5): the worn equipment counts too, worn armor scaled to the body it was made for
+            ...(eq.load
+              ? [
+                  { label: t('load-worn'), value: `${formatWeight(eq.load.worn)} ${t('lbs')}` },
+                  { label: t('load-carried'), value: `${formatWeight(eq.load.carried)} ${t('lbs')}` },
+                  {
+                    label: t('load-percent'),
+                    value: `${formatWeight(eq.load.percent)} %`,
+                    hint: t('load-percent-hint'),
+                  },
+                ]
+              : []),
+            ...(overload > 0
+              ? [{ label: t('overload'), value: `${overload.toFixed(2)} ${t('lbs')}`, tone: 'danger' as const }]
+              : []),
+            { label: t('encumbrance-penalty'), value: eq.encumbrancePenalty, tone: 'penalty' },
+            // Workspace spec 079, D2: Beast of Burden lowers the load penalty but not the one of the dodge
+            ...(eq.dodgeEncumbrancePenalty !== undefined && eq.dodgeEncumbrancePenalty !== eq.encumbrancePenalty
+              ? [
+                  {
+                    label: t('dodge-encumbrance'),
+                    value: eq.dodgeEncumbrancePenalty,
+                    tone: 'penalty' as const,
+                    hint: t('dodge-encumbrance-hint'),
+                  },
+                ]
+              : []),
+          ]}
+        />
+        <StatGroup
+          title={t('armor')}
+          rows={[
+            { label: t('armor-type'), value: getArmorType() },
+            ...(eq.armorEncumbrance !== undefined
+              ? [
+                  {
+                    label: t('armor-encumbrance'),
+                    value: `${eq.armorEncumbrance} %`,
+                    hint: t('armor-encumbrance-hint'),
+                  },
+                ]
+              : []),
+            { label: t('armor-base-penalty'), value: eq.baseManeuverPenalty, tone: 'penalty' },
+            { label: t('maneuver-penalty'), value: eq.maneuverPenalty, tone: 'penalty' },
+          ]}
+        />
+        <StatGroup
+          title={t('penalties')}
+          rows={[
+            { label: t('ranged-penalty'), value: eq.rangedPenalty, tone: 'penalty' },
+            { label: t('perception-penalty'), value: eq.perceptionPenalty ?? 0, tone: 'penalty' },
+          ]}
+        />
+        <StatGroup
+          title={t('movement')}
+          rows={[
+            { label: t('max-pace'), value: t(character.movement.maxPace) },
+            ...(eq.movementBaseDifficulty
+              ? [{ label: t('movement-base-difficulty'), value: t(`difficulty-${eq.movementBaseDifficulty}`) }]
+              : []),
+          ]}
+        />
+      </Box>
     </Panel>
   );
 }
