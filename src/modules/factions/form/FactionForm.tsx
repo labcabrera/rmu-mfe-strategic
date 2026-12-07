@@ -7,7 +7,9 @@ import { Faction, NumericInput, Section } from '@labcabrera-rmu/rmu-react-shared
 const FactionForm: FC<{
   formData: Faction;
   setFormData: Dispatch<SetStateAction<Faction>>;
-}> = ({ formData, setFormData }) => {
+  /** The gold of a faction is set by the masters of its game. */
+  goldDisabled?: boolean;
+}> = ({ formData, setFormData, goldDisabled }) => {
   const { t } = useTranslation();
 
   return (
@@ -39,6 +41,7 @@ const FactionForm: FC<{
                   setFormData({ ...formData, management: { ...formData.management, availableGold: e || 0 } })
                 }
                 maxFractionDigits={2}
+                disabled={goldDisabled}
               />
             </Grid>
           </Grid>

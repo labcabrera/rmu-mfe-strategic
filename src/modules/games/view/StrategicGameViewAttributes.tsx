@@ -86,6 +86,29 @@ const StrategicGameViewAttributes: FC<{ strategicGame: StrategicGame }> = ({ str
       value: yesNo(options.talentPurchaseRules),
       defaultValue: DEFAULT_OPTIONS.talentPurchaseRules,
     },
+    {
+      option: 'warband-mode',
+      label: t('warband-mode'),
+      value: yesNo(options.warbandMode),
+      defaultValue: DEFAULT_OPTIONS.warbandMode,
+    },
+    // Workspace spec 116: its gold and its reroll cost only mean something with the mode on
+    ...(options.warbandMode
+      ? [
+          {
+            option: 'warband-starting-gold',
+            label: t('warband-starting-gold'),
+            value: options.warbandStartingGold,
+            defaultValue: DEFAULT_OPTIONS.warbandStartingGold,
+          },
+          {
+            option: 'warband-reroll-cost',
+            label: t('warband-reroll-cost'),
+            value: options.warbandRerollCost,
+            defaultValue: DEFAULT_OPTIONS.warbandRerollCost,
+          },
+        ]
+      : []),
   ];
 
   return (

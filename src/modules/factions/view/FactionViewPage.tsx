@@ -36,6 +36,7 @@ import {
   useEntity,
 } from '@labcabrera-rmu/rmu-react-shared-lib';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { resolveOptions } from '../../services/game-rules';
 import { DEFAULT_FACTION_IMAGE_PATH } from '../../services/image-service';
 import CreateOrImportButton from '../../shared/CreateOrImportButton';
 import { isGameMaster } from '../../shared/permissions';
@@ -44,6 +45,7 @@ import FactionViewCharactersTable from './FactionViewCharacterTable';
 import FactionViewCharacters from './FactionViewCharacters';
 import FactionViewNpcs from './FactionViewNpcs';
 import FactionViewPlayers from './FactionViewPlayers';
+import FactionViewRecruits from './recruits/FactionViewRecruits';
 
 const CHARACTER_VIEW_MODES: CollectionMode[] = ['cards', 'table'];
 
@@ -130,6 +132,9 @@ export default function FactionViewPage() {
   const gameMaster = canManageStrategic(faction) || isGameMaster(auth, game);
   const writer = gameMaster || canWriteStrategic(faction);
 
+  // Workspace spec 116: in warband mode a character starts as a recruit, so there is nothing to add or import here
+  const warband = resolveOptions(game?.options).warbandMode;
+
   const totalLevels = characters?.reduce((sum, c) => sum + (c.experience?.availableLevel ?? 0), 0);
 
   return (
@@ -195,7 +200,7 @@ export default function FactionViewPage() {
               title={t('characters')}
               extra={
                 <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-                  {writer && (
+                  {writer && game && !warband && (
                     <CreateOrImportButton
                       onCreate={() =>
                         navigate(`/strategic/characters/create?gameId=${entity.gameId}&factionId=${entity.id}`, {
@@ -222,6 +227,7 @@ export default function FactionViewPage() {
               )}
             </Panel>
           </Box>
+          {writer && game && <FactionViewRecruits faction={entity} game={game} onGoldChanged={state.refresh} />}
           <FactionViewPlayers faction={entity} game={game} onChanged={state.setEntity} />
           <FactionViewNpcs faction={entity} game={game} canEdit={gameMaster} onChanged={state.setEntity} />
           <FactionViewArmory faction={entity} gameMaster={gameMaster} canWrite={writer} onGoldChanged={state.refresh} />

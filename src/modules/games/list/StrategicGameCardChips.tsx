@@ -41,6 +41,7 @@ const StrategicGameCardChips: FC<{ strategicGame: StrategicGame; size?: 'small' 
         <TalentPolicyChip policy={options.talentPolicy} size={size} />
       )}
       {options.talentPurchaseRules && <Chip size={size} variant="outlined" label={t('talent-purchase-rules-short')} />}
+      {options.warbandMode && <Chip size={size} variant="outlined" label={t('warband-mode')} />}
       {options.startingWealth !== DEFAULT_OPTIONS.startingWealth && (
         <Tooltip title={t('starting-wealth')}>
           <Chip size={size} variant="outlined" label={t(`starting-wealth-${options.startingWealth}`)} />
