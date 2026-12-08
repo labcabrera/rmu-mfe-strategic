@@ -3,7 +3,6 @@ import {
   CharacterTrait,
   DevPointsPool as PoolChoice,
   normalizeText,
-  recruitFlawCost,
   StrategicGame,
   TalentPolicy,
   Trait,
@@ -170,9 +169,9 @@ export const evaluateTraitPurchase = (
     trait.isTalent,
     !!options.restricted || !!current?.restricted
   );
-  // Workspace spec 117: a random flaw of a recruit keeps giving the points of the game
+  // Workspace spec 117: a random flaw of a recruit never gives points
   const recruitFlaw = current?.source === 'recruit';
-  const cost = recruitFlaw ? recruitFlawCost(fullCost, resolveOptions(game?.options).warbandFlawPoints) : fullCost;
+  const cost = recruitFlaw ? 0 : fullCost;
   const isImprovement = !!current && trait.isTierBased && !!current.tier && !!tier && tier > current.tier;
   // Spec 077, C10: an owned flaw can be lowered, paying the difference
   const isLowering =

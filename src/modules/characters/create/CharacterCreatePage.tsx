@@ -483,7 +483,7 @@ export default function CharacterCreatePage() {
                 <Typography variant="body2" color="text.secondary">
                   {t('recruit-flaws-help')}
                 </Typography>
-                <RecruitFlaws recruit={recruit} game={game} />
+                <RecruitFlaws recruit={recruit} />
               </Stack>
             </Section>
           </Grid>

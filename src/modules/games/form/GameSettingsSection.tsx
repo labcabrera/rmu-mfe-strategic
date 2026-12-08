@@ -12,7 +12,6 @@ import {
   StrategicGame,
   StrategicGameOptions,
   TALENT_POLICIES,
-  WARBAND_FLAW_POINTS,
   WARBAND_FLAWS_LIMIT,
 } from '@labcabrera-rmu/rmu-react-shared-lib';
 import { DEFAULT_OPTIONS } from '../../services/game-rules';
@@ -297,24 +296,6 @@ const GameSettingsSection: FC<GameFormSectionProps> = ({ formData, setFormData }
                   min={1}
                   max={WARBAND_FLAWS_LIMIT}
                   integer
-                />
-              </GameOptionField>
-            </Grid>
-            <Grid size={wideSize}>
-              <GameOptionField
-                option="warband-flaw-points"
-                label={t('warband-flaw-points')}
-                defaultValue={DEFAULT_OPTIONS.warbandFlawPoints}
-              >
-                <EnumPicker
-                  label={t('warband-flaw-points')}
-                  name="warbandFlawPoints"
-                  variant="select"
-                  values={WARBAND_FLAW_POINTS}
-                  labelPrefix="warband-flaw-points-"
-                  value={formData.options.warbandFlawPoints ?? DEFAULT_OPTIONS.warbandFlawPoints}
-                  onChange={(points) => points && handleOptionsChange('warbandFlawPoints', points)}
-                  required
                 />
               </GameOptionField>
             </Grid>

@@ -184,7 +184,7 @@ const RecruitDialog: FC<{
               <CharacterViewStatsChart stats={recruit.statistics} />
             </Box>
           </Box>
-          <RecruitFlaws recruit={recruit} game={game} />
+          <RecruitFlaws recruit={recruit} />
           <Typography variant="body2" color="text.secondary">
             {t('recruit-bought-help')}
           </Typography>

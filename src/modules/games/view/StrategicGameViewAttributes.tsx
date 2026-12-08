@@ -119,12 +119,6 @@ const StrategicGameViewAttributes: FC<{ strategicGame: StrategicGame }> = ({ str
             value: options.warbandMaxFlaws,
             defaultValue: DEFAULT_OPTIONS.warbandMaxFlaws,
           },
-          {
-            option: 'warband-flaw-points',
-            label: t('warband-flaw-points'),
-            value: t(`warband-flaw-points-${options.warbandFlawPoints}`),
-            defaultValue: DEFAULT_OPTIONS.warbandFlawPoints,
-          },
         ]
       : []),
   ];

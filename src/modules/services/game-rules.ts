@@ -125,7 +125,6 @@ export const DEFAULT_OPTIONS: Required<StrategicGameOptions> = {
   warbandRerollCost: 5,
   warbandFlawChance: 0,
   warbandMaxFlaws: 1,
-  warbandFlawPoints: 'full',
 };
 
 /** Ranks of a skill that can be developed in a single level without intense training (Core Law §3). */

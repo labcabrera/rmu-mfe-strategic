@@ -115,7 +115,7 @@ const FactionViewRecruits: FC<{ faction: Faction; game: StrategicGame; onGoldCha
                     <MoneyDisplay gold={recruit.cost + recruit.rerollGold} color="text.secondary" />
                   </Stack>
                   <RecruitStats recruit={recruit} />
-                  <RecruitFlaws recruit={recruit} game={game} />
+                  <RecruitFlaws recruit={recruit} />
                   <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
                     <Button size="small" variant="contained" onClick={() => createCharacter(recruit)}>
                       {t('recruit-create-character')}
