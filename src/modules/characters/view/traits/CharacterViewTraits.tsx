@@ -74,6 +74,11 @@ const CharacterViewTraits: FC<{
                   {trait.source === 'race' && (
                     <Chip label={t('trait-source-race')} size="small" color="primary" variant="outlined" />
                   )}
+                  {trait.source === 'recruit' && (
+                    <Tooltip title={t('trait-source-recruit-help')}>
+                      <Chip label={t('trait-source-recruit')} size="small" color="primary" variant="outlined" />
+                    </Tooltip>
+                  )}
                   {trait.missingReference && <MissingReferenceChip />}
                   {/* Spec 077: a flaw waiting for the game master, a restricted trait */}
                   {trait.pendingApproval && (
@@ -106,6 +111,7 @@ const CharacterViewTraits: FC<{
           character={character}
           setCharacter={setCharacter}
           characterTrait={characterTrait}
+          strategicGame={strategicGame}
           open={openTraitDialog}
           onClose={() => setOpenTraitDialog(false)}
         />

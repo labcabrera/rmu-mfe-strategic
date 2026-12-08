@@ -12,6 +12,8 @@ import {
   StrategicGame,
   StrategicGameOptions,
   TALENT_POLICIES,
+  WARBAND_FLAW_POINTS,
+  WARBAND_FLAWS_LIMIT,
 } from '@labcabrera-rmu/rmu-react-shared-lib';
 import { DEFAULT_OPTIONS } from '../../services/game-rules';
 import { GameOptionField } from '../GameOptionHint';
@@ -259,6 +261,60 @@ const GameSettingsSection: FC<GameFormSectionProps> = ({ formData, setFormData }
                   onChange={(e) => handleOptionsChange('warbandRerollCost', e || 0)}
                   maxFractionDigits={2}
                   allowNegatives={false}
+                />
+              </GameOptionField>
+            </Grid>
+            <Grid size={gridSize}>
+              <GameOptionField
+                option="warband-flaw-chance"
+                label={t('warband-flaw-chance')}
+                defaultValue={DEFAULT_OPTIONS.warbandFlawChance}
+              >
+                <NumericInput
+                  label={t('warband-flaw-chance')}
+                  name="warbandFlawChance"
+                  value={formData.options.warbandFlawChance ?? DEFAULT_OPTIONS.warbandFlawChance}
+                  onChange={(e) => handleOptionsChange('warbandFlawChance', Math.min(Math.max(e ?? 0, 0), 100))}
+                  min={0}
+                  max={100}
+                  integer
+                />
+              </GameOptionField>
+            </Grid>
+            <Grid size={gridSize}>
+              <GameOptionField
+                option="warband-max-flaws"
+                label={t('warband-max-flaws')}
+                defaultValue={DEFAULT_OPTIONS.warbandMaxFlaws}
+              >
+                <NumericInput
+                  label={t('warband-max-flaws')}
+                  name="warbandMaxFlaws"
+                  value={formData.options.warbandMaxFlaws ?? DEFAULT_OPTIONS.warbandMaxFlaws}
+                  onChange={(e) =>
+                    handleOptionsChange('warbandMaxFlaws', Math.min(Math.max(e ?? 1, 1), WARBAND_FLAWS_LIMIT))
+                  }
+                  min={1}
+                  max={WARBAND_FLAWS_LIMIT}
+                  integer
+                />
+              </GameOptionField>
+            </Grid>
+            <Grid size={wideSize}>
+              <GameOptionField
+                option="warband-flaw-points"
+                label={t('warband-flaw-points')}
+                defaultValue={DEFAULT_OPTIONS.warbandFlawPoints}
+              >
+                <EnumPicker
+                  label={t('warband-flaw-points')}
+                  name="warbandFlawPoints"
+                  variant="select"
+                  values={WARBAND_FLAW_POINTS}
+                  labelPrefix="warband-flaw-points-"
+                  value={formData.options.warbandFlawPoints ?? DEFAULT_OPTIONS.warbandFlawPoints}
+                  onChange={(points) => points && handleOptionsChange('warbandFlawPoints', points)}
+                  required
                 />
               </GameOptionField>
             </Grid>

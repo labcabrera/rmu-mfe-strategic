@@ -2,6 +2,7 @@ import {
   Character,
   CharacterTrait,
   DevPointsPool as PoolChoice,
+  recruitFlawCost,
   StrategicGame,
   TalentPolicy,
   Trait,
@@ -163,7 +164,14 @@ export const evaluateTraitPurchase = (
 ): TraitPurchase => {
   const current = findOwnedTrait(character, trait.id, specialization);
   // A tier change keeps the restriction the trait has (as the API)
-  const cost = restrictedCost(traitCost(trait, tier), trait.isTalent, !!options.restricted || !!current?.restricted);
+  const fullCost = restrictedCost(
+    traitCost(trait, tier),
+    trait.isTalent,
+    !!options.restricted || !!current?.restricted
+  );
+  // Workspace spec 117: a random flaw of a recruit keeps giving the points of the game
+  const recruitFlaw = current?.source === 'recruit';
+  const cost = recruitFlaw ? recruitFlawCost(fullCost, resolveOptions(game?.options).warbandFlawPoints) : fullCost;
   const isImprovement = !!current && trait.isTierBased && !!current.tier && !!tier && tier > current.tier;
   // Spec 077, C10: an owned flaw can be lowered, paying the difference
   const isLowering =
@@ -182,6 +190,7 @@ export const evaluateTraitPurchase = (
     blocked,
   });
 
+  if (recruitFlaw && !options.gameMaster) return result([], 0, { key: 'trait-reason-recruit-flaw' });
   // Worsening a flaw is for the game master (spec 077, C10)
   if (isImprovement && !trait.isTalent && !options.gameMaster) {
     return result([], 0, { key: 'trait-reason-flaw-worsen-master' });
@@ -401,9 +410,11 @@ export const flawLimitReason = (
     return undefined;
   }
   if (!rulesOn) return undefined;
+  if (findOwnedTrait(character, flaw.id, specialization)?.source === 'recruit') return undefined;
   if (Math.abs(cost) > MAX_LOOSE_FLAW_POINTS) return { key: 'err-flaw-limit' };
   const loose = character.traits.filter(
-    (owned) => owned.source !== 'race' && !owned.isTalent && !owned.linkedTo && !isSelf(owned)
+    (owned) =>
+      owned.source !== 'race' && owned.source !== 'recruit' && !owned.isTalent && !owned.linkedTo && !isSelf(owned)
   );
   return loose.length > 0 ? { key: 'err-flaw-limit' } : undefined;
 };

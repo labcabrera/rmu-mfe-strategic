@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from 'react-oidc-context';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import OutboundIcon from '@mui/icons-material/Outbound';
-import { Alert, Grid, IconButton, Badge, Box, Typography } from '@mui/material';
+import { Alert, Grid, IconButton, Badge, Box, Stack, Typography } from '@mui/material';
 import {
   Character,
   createCharacter,
@@ -36,6 +36,7 @@ import {
   useEntity,
 } from '@labcabrera-rmu/rmu-react-shared-lib';
 import { useQuery } from '@tanstack/react-query';
+import RecruitFlaws from '../../factions/view/recruits/RecruitFlaws';
 import {
   CultureAssignmentRow,
   isCultureValid,
@@ -475,6 +476,18 @@ export default function CharacterCreatePage() {
             </Grid>
           </Section>
         </Grid>
+        {!!recruit?.flaws?.length && (
+          <Grid size={12}>
+            <Section title={t('recruit-flaws')}>
+              <Stack spacing={1}>
+                <Typography variant="body2" color="text.secondary">
+                  {t('recruit-flaws-help')}
+                </Typography>
+                <RecruitFlaws recruit={recruit} game={game} />
+              </Stack>
+            </Section>
+          </Grid>
+        )}
         <Grid size={12}>
           <Section title={t('weapon-development-order')}>
             <CharacterCreateSortCombat items={formData.weaponDevelopment || []} onChange={handleWeaponOrderChange} />

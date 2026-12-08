@@ -11,19 +11,22 @@ import {
   KeyValueList,
   KeyValueRow,
   RmuDialog,
+  StrategicGame,
   TechnicalInfo,
   useApiNotify,
 } from '@labcabrera-rmu/rmu-react-shared-lib';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { toRoman } from '../../../services/roman-number-service';
+import { isGameMaster } from '../../../shared/permissions';
 
 const CharacterViewTraitDialog: FC<{
   character: Character;
   setCharacter: Dispatch<SetStateAction<Character | undefined>>;
   characterTrait: CharacterTrait;
+  strategicGame?: StrategicGame;
   open: boolean;
   onClose: () => void;
-}> = ({ character, setCharacter, characterTrait, open, onClose }) => {
+}> = ({ character, setCharacter, characterTrait, strategicGame, open, onClose }) => {
   const auth = useAuth();
   const { t } = useTranslation();
   const notify = useApiNotify();
@@ -81,16 +84,25 @@ const CharacterViewTraitDialog: FC<{
       : []),
   ];
 
+  // Workspace spec 117: a random flaw of a recruit is for the game master
+  const deletable =
+    characterTrait.source === 'recruit' ? isGameMaster(auth, strategicGame) : characterTrait.source !== 'race';
+
   return (
     <RmuDialog
       open={open}
       title={t(trait.name)}
       maxWidth="sm"
-      onDelete={characterTrait.source !== 'race' ? onDeleteTrait : undefined}
+      onDelete={deletable ? onDeleteTrait : undefined}
       onClose={onClose}
     >
       {characterTrait.source === 'race' && (
         <Chip label={t('trait-source-race')} size="small" color="primary" variant="outlined" />
+      )}
+      {characterTrait.source === 'recruit' && (
+        <Typography variant="body2" color="primary">
+          {t('trait-source-recruit-help')}
+        </Typography>
       )}
       <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }} gutterBottom>
         {trait.description}

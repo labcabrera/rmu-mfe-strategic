@@ -22,6 +22,7 @@ import {
   WARBAND_LEVELS,
 } from '@labcabrera-rmu/rmu-react-shared-lib';
 import { useQuery } from '@tanstack/react-query';
+import RecruitFlaws from './RecruitFlaws';
 import RecruitStats from './RecruitStats';
 
 interface Choice {
@@ -161,6 +162,7 @@ const RecruitDialog: FC<{
         <Stack spacing={2}>
           <Alert severity="success">{t('recruit-bought', { race: t(recruit.raceName), level: recruit.level })}</Alert>
           <RecruitStats recruit={recruit} />
+          <RecruitFlaws recruit={recruit} game={game} />
           <Typography variant="body2" color="text.secondary">
             {t('recruit-bought-help')}
           </Typography>
