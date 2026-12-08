@@ -1,11 +1,12 @@
+import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Trait } from '@labcabrera-rmu/rmu-react-shared-lib';
+import { Trait, useTraitName as useTranslatedName } from '@labcabrera-rmu/rmu-react-shared-lib';
 import { toRoman } from '../../../services/roman-number-service';
 import { TraitBlockReason } from './trait-rules';
 
 export const useTraitName = () => {
-  const { t } = useTranslation();
-  return (trait: Trait) => t(trait.id, { defaultValue: trait.name });
+  const translatedName = useTranslatedName();
+  return useCallback((trait: Trait) => translatedName(trait.id, trait.name), [translatedName]);
 };
 
 export const useReasonText = () => {

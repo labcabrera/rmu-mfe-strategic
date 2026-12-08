@@ -21,6 +21,7 @@ import {
   SectionLabel,
   Trait,
   TraitAcquisitionType,
+  useTraitName,
 } from '@labcabrera-rmu/rmu-react-shared-lib';
 import { toRoman } from '../../../services/roman-number-service';
 import { MASTER_PREREQUISITES, prerequisiteValues, TierAcquisition } from './trait-rules';
@@ -77,9 +78,10 @@ const TraitPurchaseRules: FC<{
   setRestrictedNote,
 }) => {
   const { t } = useTranslation();
-  const traitName = (id: string) => t(id, { defaultValue: catalog.get(id)?.name ?? id });
+  const translatedName = useTraitName();
+  const traitName = (id: string) => translatedName(id, catalog.get(id)?.name);
   const ownedName = (owned: CharacterTrait) =>
-    [t(owned.traitId, { defaultValue: owned.traitName }), owned.tier ? toRoman(owned.tier) : '', owned.specialization]
+    [translatedName(owned.traitId, owned.traitName), owned.tier ? toRoman(owned.tier) : '', owned.specialization]
       .filter(Boolean)
       .join(' ');
   const prerequisites = trait.prerequisites ?? [];

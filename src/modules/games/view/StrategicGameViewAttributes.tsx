@@ -107,6 +107,18 @@ const StrategicGameViewAttributes: FC<{ strategicGame: StrategicGame }> = ({ str
             value: options.warbandRerollCost,
             defaultValue: DEFAULT_OPTIONS.warbandRerollCost,
           },
+          {
+            option: 'warband-flaw-chance',
+            label: t('warband-flaw-chance'),
+            value: `${options.warbandFlawChance} %`,
+            defaultValue: DEFAULT_OPTIONS.warbandFlawChance,
+          },
+          {
+            option: 'warband-max-flaws',
+            label: t('warband-max-flaws'),
+            value: options.warbandMaxFlaws,
+            defaultValue: DEFAULT_OPTIONS.warbandMaxFlaws,
+          },
         ]
       : []),
   ];
