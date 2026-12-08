@@ -7,7 +7,7 @@ import {
   ItemConditionChip,
   ItemModifierChips,
   itemImageUrl,
-  itemFilter,
+  brokenItemVeilSx,
   Panel,
   selectableSx,
   StrategicItem,
@@ -37,14 +37,15 @@ export function EquipmentSlots({
   const { t } = useTranslation();
   return (
     <Panel variant="outlined" title={t('equipment')}>
-      {/* Fixed tracks that shrink on narrow screens, centered in the card */}
+      {/* Three equal tracks across the card, so the images are as large as it allows; capped where the card is wide */}
       <Box
         sx={{
           mt: 1,
+          mx: 'auto',
+          maxWidth: 440,
           display: 'grid',
-          gridTemplateColumns: 'repeat(3, minmax(0, 104px))',
-          justifyContent: 'center',
-          columnGap: { xs: 1, sm: 2 },
+          gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+          columnGap: 1,
           rowGap: 1.5,
         }}
       >
@@ -125,8 +126,8 @@ function SlotCard({
             selectableSx(highlighted),
             {
               p: 0,
+              position: 'relative',
               width: '100%',
-              maxWidth: 82,
               aspectRatio: '1',
               overflow: 'hidden',
               display: 'flex',
@@ -139,12 +140,16 @@ function SlotCard({
           ]}
         >
           {item ? (
-            <Box
-              component="img"
-              src={itemImageUrl(item)}
-              alt=""
-              sx={{ width: '100%', height: '100%', objectFit: 'cover', filter: itemFilter }}
-            />
+            <>
+              <Box
+                component="img"
+                src={itemImageUrl(item)}
+                alt=""
+                sx={{ width: '100%', height: '100%', objectFit: 'cover' }}
+              />
+              {/* The image keeps its own colours: only a broken item is veiled in red */}
+              {item.condition?.broken && <Box sx={brokenItemVeilSx} />}
+            </>
           ) : (
             <AddIcon />
           )}

@@ -143,7 +143,7 @@ const ItemInfoDialog: FC<{
     <RmuDialog open maxWidth="md" title={name} onClose={onClose}>
       <Stack spacing={2}>
         <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
-          <ItemThumb item={item} size={88} disabled={!!item.condition?.broken} />
+          <ItemThumb item={item} size={88} broken={!!item.condition?.broken} />
           <Stack direction="row" useFlexGap sx={{ flexWrap: 'wrap', gap: 0.75, alignItems: 'center', minWidth: 0 }}>
             <ItemConditionChip condition={item.condition} />
             {itemInstanceLabels(item, t).map((label) => (

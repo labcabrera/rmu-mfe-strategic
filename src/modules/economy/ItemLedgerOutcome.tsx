@@ -69,7 +69,7 @@ const ItemLedgerOutcome: FC<{ entry: ItemLedgerEntry; item: StrategicItem | null
       )}
       {item && (
         <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
-          <ItemThumb item={item} size={56} disabled={!!item.condition?.broken} />
+          <ItemThumb item={item} size={56} broken={!!item.condition?.broken} />
           <Stack spacing={0.5}>
             <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
               <Typography sx={{ fontWeight: 600 }}>{itemName(item, t)}</Typography>

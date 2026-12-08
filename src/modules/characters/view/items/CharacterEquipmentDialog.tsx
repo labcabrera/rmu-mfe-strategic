@@ -9,7 +9,6 @@ import {
   EquipmentSlot,
   imageBaseUrl,
   ItemConditionChip,
-  itemFilter,
   ItemModifierChips,
   itemName,
   ItemThumb,
@@ -61,7 +60,7 @@ const ItemOption: FC<{
   return (
     <SelectableCard selected={selected} disabled={broken} onClick={onClick}>
       <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
-        <ItemThumb item={item} size={64} disabled={broken} />
+        <ItemThumb item={item} size={64} broken={broken} />
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }} useFlexGap>
             <Typography sx={{ fontWeight: 600 }}>{itemName(item, t)}</Typography>
@@ -143,7 +142,7 @@ export default function CharacterEquipmentDialog({
               component="img"
               src={`${imageBaseUrl}images/items/no-item.png`}
               alt=""
-              sx={{ width: 64, height: 64, objectFit: 'cover', filter: itemFilter }}
+              sx={{ width: 64, height: 64, objectFit: 'cover' }}
             />
             <Typography>{t('empty-slot')}</Typography>
           </Stack>
