@@ -11,6 +11,7 @@ import {
   Faction,
   fetchFullPage,
   fetchRaces,
+  fetchRealm,
   LoadingState,
   MoneyDisplay,
   Race,
@@ -22,6 +23,8 @@ import {
   WARBAND_LEVELS,
 } from '@labcabrera-rmu/rmu-react-shared-lib';
 import { useQuery } from '@tanstack/react-query';
+import CharacterViewStatsChart from '../../../characters/view/stats/LazyStatsChart';
+import { resolveOptions } from '../../../services/game-rules';
 import RecruitFlaws from './RecruitFlaws';
 import RecruitStats from './RecruitStats';
 
@@ -33,8 +36,8 @@ interface Choice {
 
 /**
  * Buys a recruit for a warband (workspace spec 116): the races of the realm of the campaign with their cost per level,
- * what the gold of the faction does not pay is disabled, and once bought the dialog shows the stats the server rolled
- * before it closes.
+ * what the gold of the faction does not pay is disabled, and once bought the dialog shows the stats the server rolled,
+ * also as a chart, before it closes.
  */
 const RecruitDialog: FC<{
   open: boolean;
@@ -62,6 +65,17 @@ const RecruitDialog: FC<{
     enabled: open,
     gcTime: 0,
   });
+
+  // Workspace spec 117: with a flaw chance and no table in the realm no flaw ever comes up. Only a notice: a failure
+  // reading the realm shows nothing
+  const realmQuery = useQuery({
+    queryKey: ['warband-realm', game.realmId],
+    queryFn: () => fetchRealm(game.realmId, auth),
+    enabled: open && resolveOptions(game.options).warbandFlawChance > 0,
+    gcTime: 0,
+    retry: false,
+  });
+  const flawTableMissing = !!realmQuery.data && !realmQuery.data.warbandFlawTable?.length;
 
   useEffect(() => {
     if (racesQuery.error) notify.error(racesQuery.error);
@@ -161,7 +175,15 @@ const RecruitDialog: FC<{
       {recruit ? (
         <Stack spacing={2}>
           <Alert severity="success">{t('recruit-bought', { race: t(recruit.raceName), level: recruit.level })}</Alert>
-          <RecruitStats recruit={recruit} />
+          <Box
+            sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2, alignItems: 'center' }}
+          >
+            <RecruitStats recruit={recruit} />
+            {/* The chart fills its parent: it needs a fixed height */}
+            <Box sx={{ height: 300, minWidth: 0 }}>
+              <CharacterViewStatsChart stats={recruit.statistics} />
+            </Box>
+          </Box>
           <RecruitFlaws recruit={recruit} game={game} />
           <Typography variant="body2" color="text.secondary">
             {t('recruit-bought-help')}
@@ -169,6 +191,7 @@ const RecruitDialog: FC<{
         </Stack>
       ) : (
         <Stack spacing={2}>
+          {flawTableMissing && <Alert severity="warning">{t('recruit-no-flaw-table')}</Alert>}
           <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
             <TextField
               size="small"
