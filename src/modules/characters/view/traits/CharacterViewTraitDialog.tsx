@@ -14,6 +14,8 @@ import {
   StrategicGame,
   TechnicalInfo,
   useApiNotify,
+  useTraitDescription,
+  useTraitName,
 } from '@labcabrera-rmu/rmu-react-shared-lib';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { toRoman } from '../../../services/roman-number-service';
@@ -29,6 +31,8 @@ const CharacterViewTraitDialog: FC<{
 }> = ({ character, setCharacter, characterTrait, strategicGame, open, onClose }) => {
   const auth = useAuth();
   const { t } = useTranslation();
+  const traitName = useTraitName();
+  const traitDescription = useTraitDescription();
   const notify = useApiNotify();
   const query = useQuery({
     queryKey: ['trait', characterTrait?.traitId],
@@ -71,11 +75,10 @@ const CharacterViewTraitDialog: FC<{
       ? [
           {
             label: t('trait-link'),
-            value: t(characterTrait.linkedTo.traitId, {
-              defaultValue:
-                character.traits.find((owned) => owned.traitId === characterTrait.linkedTo?.traitId)?.traitName ??
-                characterTrait.linkedTo.traitId,
-            }),
+            value: traitName(
+              characterTrait.linkedTo.traitId,
+              character.traits.find((owned) => owned.traitId === characterTrait.linkedTo?.traitId)?.traitName
+            ),
           },
         ]
       : []),
@@ -91,7 +94,7 @@ const CharacterViewTraitDialog: FC<{
   return (
     <RmuDialog
       open={open}
-      title={t(trait.name)}
+      title={traitName(trait.id, trait.name)}
       maxWidth="sm"
       onDelete={deletable ? onDeleteTrait : undefined}
       onClose={onClose}
@@ -104,8 +107,8 @@ const CharacterViewTraitDialog: FC<{
           {t('trait-source-recruit-help')}
         </Typography>
       )}
-      <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }} gutterBottom>
-        {trait.description}
+      <Typography variant="body2" color="text.secondary" sx={{ mt: 1, whiteSpace: 'pre-line' }} gutterBottom>
+        {traitDescription(trait.id, trait.description)}
       </Typography>
       {characterTrait.pendingApproval && (
         <Alert severity="warning" sx={{ mt: 1 }}>

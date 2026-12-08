@@ -1,6 +1,5 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import { Dispatch, SetStateAction, useEffect, useMemo, useReducer } from 'react';
-import { useTranslation } from 'react-i18next';
 import { useAuth } from 'react-oidc-context';
 import {
   addCharacterTrait,
@@ -103,7 +102,6 @@ export const useAddTraitForm = ({
   onClose: () => void;
 }) => {
   const auth = useAuth();
-  const { t } = useTranslation();
   const notify = useApiNotify();
   const traitName = useTraitName();
   const [form, update] = useReducer(merge, undefined, freshForm);
@@ -138,7 +136,7 @@ export const useAddTraitForm = ({
   const categories = useMemo(() => orderedCategories(rows), [rows]);
   const groups = useMemo(
     () => groupTraitRows(rows, { search, typeFilter, category, onlyAffordable }, traitName),
-    [rows, search, typeFilter, category, onlyAffordable, t]
+    [rows, search, typeFilter, category, onlyAffordable, traitName]
   );
 
   const selectTrait = (trait: Trait) =>

@@ -1,13 +1,14 @@
 import { FC } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Chip, Stack, Typography } from '@mui/material';
-import { Recruit, recruitFlawCost, StrategicGame } from '@labcabrera-rmu/rmu-react-shared-lib';
+import { Recruit, recruitFlawCost, StrategicGame, useTraitName } from '@labcabrera-rmu/rmu-react-shared-lib';
 import { resolveOptions } from '../../../services/game-rules';
 import { toRoman } from '../../../services/roman-number-service';
 
 /** The random flaws of a recruit (workspace spec 117) with the development points the campaign gives back for them. */
 const RecruitFlaws: FC<{ recruit: Recruit; game: StrategicGame }> = ({ recruit, game }) => {
   const { t } = useTranslation();
+  const traitName = useTraitName();
   const { warbandFlawPoints } = resolveOptions(game.options);
   if (!recruit.flaws?.length) return null;
   return (
@@ -16,7 +17,7 @@ const RecruitFlaws: FC<{ recruit: Recruit; game: StrategicGame }> = ({ recruit, 
         {t('flaws')}
       </Typography>
       {recruit.flaws.map((flaw) => {
-        const name = [t(flaw.traitId, { defaultValue: flaw.traitName }), flaw.tier ? toRoman(flaw.tier) : '']
+        const name = [traitName(flaw.traitId, flaw.traitName), flaw.tier ? toRoman(flaw.tier) : '']
           .filter(Boolean)
           .join(' ');
         const specialization = flaw.specialization

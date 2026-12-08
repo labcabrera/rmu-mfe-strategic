@@ -10,6 +10,7 @@ import {
   Panel,
   StrategicGame,
   TraitTypeChip,
+  useTraitName,
 } from '@labcabrera-rmu/rmu-react-shared-lib';
 import { toRoman } from '../../../services/roman-number-service';
 import MissingReferenceChip from '../../../shared/chips/MissingReferenceChip';
@@ -24,6 +25,7 @@ const CharacterViewTraits: FC<{
   strategicGame?: StrategicGame;
 }> = ({ character, setCharacter, strategicGame }) => {
   const { t } = useTranslation();
+  const traitName = useTraitName();
   const [openAddTraitDialog, setOpenAddTraitDialog] = useState(false);
   const [openTraitDialog, setOpenTraitDialog] = useState(false);
   const [characterTrait, setCharacterTrait] = useState<CharacterTrait>();
@@ -33,7 +35,7 @@ const CharacterViewTraits: FC<{
 
   const linkedTalentName = (traitId: string) => {
     const talent = character.traits.find((owned) => owned.traitId === traitId);
-    return t(traitId, { defaultValue: talent?.traitName ?? traitId });
+    return traitName(traitId, talent?.traitName);
   };
 
   const handleTraitView = (trait: CharacterTrait) => {
@@ -57,7 +59,7 @@ const CharacterViewTraits: FC<{
               >
                 <Box sx={{ flex: 1, minWidth: 0 }}>
                   <Typography variant="body2" sx={{ fontWeight: 600 }} noWrap>
-                    {t(trait.traitId, { defaultValue: trait.traitName })} {toRoman(trait.tier)}
+                    {traitName(trait.traitId, trait.traitName)} {toRoman(trait.tier)}
                   </Typography>
                   {trait.specialization && (
                     <Typography variant="caption" color="text.secondary" noWrap component="div">

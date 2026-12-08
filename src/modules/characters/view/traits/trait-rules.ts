@@ -2,6 +2,7 @@ import {
   Character,
   CharacterTrait,
   DevPointsPool as PoolChoice,
+  normalizeText,
   recruitFlawCost,
   StrategicGame,
   TalentPolicy,
@@ -464,13 +465,13 @@ export const groupTraitRows = (
   filter: TraitListFilter,
   traitName: (trait: Trait) => string
 ): [string, TraitRowData[]][] => {
-  const text = filter.search.trim().toLowerCase();
+  const text = normalizeText(filter.search.trim());
   const visible = rows.filter(({ trait, check }) => {
     if (filter.typeFilter === 'talent' && !trait.isTalent) return false;
     if (filter.typeFilter === 'flaw' && trait.isTalent) return false;
     if (filter.category !== TRAIT_FILTER_ALL && trait.category !== filter.category) return false;
     if (filter.onlyAffordable && check.blocked && COST_REASONS.includes(check.blocked.key)) return false;
-    return !text || traitName(trait).toLowerCase().includes(text);
+    return !text || normalizeText(traitName(trait)).includes(text);
   });
   const byCategory = new Map<string, TraitRowData[]>();
   visible
