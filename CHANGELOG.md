@@ -1,3 +1,17 @@
+# [0.12.0](https://github.com/labcabrera/rmu-mfe-strategic/compare/0.11.0...0.12.0) (2026-12-08)
+
+
+### Features
+
+* equipment images without colour filters, red veil when broken ([16ece0e](https://github.com/labcabrera/rmu-mfe-strategic/commit/16ece0e3f20203fbc4496126bf08e089f4c4f1f3))
+* help of the equipment stats of a character ([f1b8171](https://github.com/labcabrera/rmu-mfe-strategic/commit/f1b8171784af31bec6d2a64b7548e71c86797004))
+* help of the movement block of a character, base movement rate in feet ([cd70c82](https://github.com/labcabrera/rmu-mfe-strategic/commit/cd70c82ffcdcb7662a23cca7855dce098586de35))
+* larger images in the equipment slots of a character ([ec5eea0](https://github.com/labcabrera/rmu-mfe-strategic/commit/ec5eea04d6efc19e04f9c10d617e70fa63357411))
+* random flaws of a recruit give no development points ([e21f880](https://github.com/labcabrera/rmu-mfe-strategic/commit/e21f880ee6e827c59f56e428805e39d70f162ec2))
+* random flaws of the recruits of a warband ([1901e3c](https://github.com/labcabrera/rmu-mfe-strategic/commit/1901e3c813896eb5ff31b6f3052d3961d70e7851))
+* show talents and flaws in the user language ([29831b6](https://github.com/labcabrera/rmu-mfe-strategic/commit/29831b6cb7d105c655b01f219b05f848abe73937))
+* stats chart and flaw table notice when recruiting ([cb6bc14](https://github.com/labcabrera/rmu-mfe-strategic/commit/cb6bc14a49ee9beb1994ef902f4dd577b014e5f9))
+
 # [0.11.0](https://github.com/labcabrera/rmu-mfe-strategic/compare/0.10.0...0.11.0) (2026-12-07)
 
 

@@ -1,6 +1,6 @@
 {
   "name": "rmu-mfe-strategic",
-  "version": "0.11.1-SNAPSHOT",
+  "version": "0.12.0",
   "scripts": {
     "build": "rm -rf dist && webpack --mode production",
     "build:dev": "webpack --mode development",
