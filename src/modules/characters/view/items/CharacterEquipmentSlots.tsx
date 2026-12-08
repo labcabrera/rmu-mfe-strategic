@@ -37,14 +37,15 @@ export function EquipmentSlots({
   const { t } = useTranslation();
   return (
     <Panel variant="outlined" title={t('equipment')}>
-      {/* Fixed tracks that shrink on narrow screens, centered in the card */}
+      {/* Three equal tracks across the card, so the images are as large as it allows; capped where the card is wide */}
       <Box
         sx={{
           mt: 1,
+          mx: 'auto',
+          maxWidth: 440,
           display: 'grid',
-          gridTemplateColumns: 'repeat(3, minmax(0, 104px))',
-          justifyContent: 'center',
-          columnGap: { xs: 1, sm: 2 },
+          gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+          columnGap: 1,
           rowGap: 1.5,
         }}
       >
@@ -127,7 +128,6 @@ function SlotCard({
               p: 0,
               position: 'relative',
               width: '100%',
-              maxWidth: 82,
               aspectRatio: '1',
               overflow: 'hidden',
               display: 'flex',
