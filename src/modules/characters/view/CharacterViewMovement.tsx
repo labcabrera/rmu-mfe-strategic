@@ -8,6 +8,8 @@ import {
   DataTableColumn,
   gridSizeCard,
   LoadingState,
+  OptionHelp,
+  OptionsHelpButton,
   Pace,
   EntityCard,
   StrategicGame,
@@ -118,12 +120,35 @@ const CharacterViewMovement: FC<{
     column('phase-scaled', t('phase-scaled'), (item) => round(item.phaseModifier * bmr * scale)),
   ];
 
+  // What every figure of the block is, how it is worked out and what it is for, with the value of this character
+  const modifiers = character.movement.modifiers ?? {};
+  const paces = Object.fromEntries(movementTable.map((item) => [item.pace, t(item.pace)]));
+  const help = (key: string, label: string, value?: string | number): OptionHelp => ({
+    key,
+    label,
+    value,
+    description: t(`movement-help-${key}`, paces),
+  });
+  const difficulty = character.equipment.movementBaseDifficulty;
+  const helpOptions: OptionHelp[] = [
+    help('base-movement-rate', t('base-movement-rate'), `${bmr}'`),
+    help('max-pace', t('max-pace'), t(character.movement.maxPace)),
+    help('base-difficulty', t('base-difficulty'), difficulty ? t(`difficulty-${difficulty}`) : undefined),
+    help('stride-racial', `${t('stride-modifiers')}: ${t('racial')}`, modifiers.racial ?? 0),
+    help('stride-qu', `${t('stride-modifiers')}: ${t('qu')}`, modifiers.qu ?? 0),
+    help('stride-trait', `${t('stride-modifiers')}: ${t('trait')}`, modifiers.trait ?? 0),
+    help('board-scale', t('board-scale'), `×${scale}`),
+    help('speed-table', t('speed-table')),
+  ];
+
   return (
     <>
-      <CategorySeparator text={t('movement')} />
+      <CategorySeparator text={t('movement')}>
+        <OptionsHelpButton title={t('movement')} label={t('movement-help')} options={helpOptions} />
+      </CategorySeparator>
       <Grid container spacing={1}>
         <Grid size={gridSizeCard}>
-          <EntityCard title={`${bmr}`} subtitle={t('base-movement-rate')} noImage />
+          <EntityCard title={`${bmr}'`} subtitle={t('base-movement-rate')} noImage />
         </Grid>
         <Grid size={gridSizeCard}>
           <EntityCard title={`${t(character.movement.maxPace)}`} subtitle={t('max-pace')} noImage />

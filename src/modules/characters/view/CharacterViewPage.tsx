@@ -343,7 +343,7 @@ export default function CharacterViewPage() {
             value={entity.initiative.totalBonus}
             signed
           />,
-          <StatPill key="bmr" label={t('bmr')} value={entity.movement.baseMovementRate} />,
+          <StatPill key="bmr" label={t('bmr')} value={`${entity.movement.baseMovementRate}'`} />,
           <StatPill
             key="mp"
             label={t('maneuver-penalty-short')}
