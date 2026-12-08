@@ -7,7 +7,7 @@ import {
   ItemConditionChip,
   ItemModifierChips,
   itemImageUrl,
-  itemFilter,
+  brokenItemVeilSx,
   Panel,
   selectableSx,
   StrategicItem,
@@ -125,6 +125,7 @@ function SlotCard({
             selectableSx(highlighted),
             {
               p: 0,
+              position: 'relative',
               width: '100%',
               maxWidth: 82,
               aspectRatio: '1',
@@ -139,12 +140,16 @@ function SlotCard({
           ]}
         >
           {item ? (
-            <Box
-              component="img"
-              src={itemImageUrl(item)}
-              alt=""
-              sx={{ width: '100%', height: '100%', objectFit: 'cover', filter: itemFilter }}
-            />
+            <>
+              <Box
+                component="img"
+                src={itemImageUrl(item)}
+                alt=""
+                sx={{ width: '100%', height: '100%', objectFit: 'cover' }}
+              />
+              {/* The image keeps its own colours: only a broken item is veiled in red */}
+              {item.condition?.broken && <Box sx={brokenItemVeilSx} />}
+            </>
           ) : (
             <AddIcon />
           )}
