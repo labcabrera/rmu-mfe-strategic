@@ -11,6 +11,7 @@ import {
   SectionLabel,
   Trait,
   TraitTypeChip,
+  useTraitDescription,
 } from '@labcabrera-rmu/rmu-react-shared-lib';
 import { toRoman } from '../../../services/roman-number-service';
 import TraitSpecializationPicker from './TraitSpecializationPicker';
@@ -33,6 +34,7 @@ const TraitDetail: FC<{
 }> = ({ character, trait, tier, setTier, specialization, setSpecialization, purchase, pool, setPool, extra }) => {
   const { t } = useTranslation();
   const traitName = useTraitName();
+  const traitDescription = useTraitDescription();
   const reasonText = useReasonText();
   const current = findOwnedTrait(character, trait.id, specialization);
   const currentTier = current?.tier ?? 0;
@@ -79,7 +81,7 @@ const TraitDetail: FC<{
         </ChipRow>
       </Box>
       <Typography variant="body2" color="text.secondary" sx={{ whiteSpace: 'pre-line' }}>
-        {trait.description || t('no-description')}
+        {traitDescription(trait.id, trait.description) || t('no-description')}
       </Typography>
       {trait.specialization && (
         <TraitSpecializationPicker value={specialization ?? ''} trait={trait} onChange={setSpecialization} />

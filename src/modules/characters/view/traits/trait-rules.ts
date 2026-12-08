@@ -2,6 +2,7 @@ import {
   Character,
   CharacterTrait,
   DevPointsPool as PoolChoice,
+  normalizeText,
   StrategicGame,
   TalentPolicy,
   Trait,
@@ -163,7 +164,14 @@ export const evaluateTraitPurchase = (
 ): TraitPurchase => {
   const current = findOwnedTrait(character, trait.id, specialization);
   // A tier change keeps the restriction the trait has (as the API)
-  const cost = restrictedCost(traitCost(trait, tier), trait.isTalent, !!options.restricted || !!current?.restricted);
+  const fullCost = restrictedCost(
+    traitCost(trait, tier),
+    trait.isTalent,
+    !!options.restricted || !!current?.restricted
+  );
+  // Workspace spec 117: a random flaw of a recruit never gives points
+  const recruitFlaw = current?.source === 'recruit';
+  const cost = recruitFlaw ? 0 : fullCost;
   const isImprovement = !!current && trait.isTierBased && !!current.tier && !!tier && tier > current.tier;
   // Spec 077, C10: an owned flaw can be lowered, paying the difference
   const isLowering =
@@ -182,6 +190,7 @@ export const evaluateTraitPurchase = (
     blocked,
   });
 
+  if (recruitFlaw && !options.gameMaster) return result([], 0, { key: 'trait-reason-recruit-flaw' });
   // Worsening a flaw is for the game master (spec 077, C10)
   if (isImprovement && !trait.isTalent && !options.gameMaster) {
     return result([], 0, { key: 'trait-reason-flaw-worsen-master' });
@@ -401,9 +410,11 @@ export const flawLimitReason = (
     return undefined;
   }
   if (!rulesOn) return undefined;
+  if (findOwnedTrait(character, flaw.id, specialization)?.source === 'recruit') return undefined;
   if (Math.abs(cost) > MAX_LOOSE_FLAW_POINTS) return { key: 'err-flaw-limit' };
   const loose = character.traits.filter(
-    (owned) => owned.source !== 'race' && !owned.isTalent && !owned.linkedTo && !isSelf(owned)
+    (owned) =>
+      owned.source !== 'race' && owned.source !== 'recruit' && !owned.isTalent && !owned.linkedTo && !isSelf(owned)
   );
   return loose.length > 0 ? { key: 'err-flaw-limit' } : undefined;
 };
@@ -453,13 +464,13 @@ export const groupTraitRows = (
   filter: TraitListFilter,
   traitName: (trait: Trait) => string
 ): [string, TraitRowData[]][] => {
-  const text = filter.search.trim().toLowerCase();
+  const text = normalizeText(filter.search.trim());
   const visible = rows.filter(({ trait, check }) => {
     if (filter.typeFilter === 'talent' && !trait.isTalent) return false;
     if (filter.typeFilter === 'flaw' && trait.isTalent) return false;
     if (filter.category !== TRAIT_FILTER_ALL && trait.category !== filter.category) return false;
     if (filter.onlyAffordable && check.blocked && COST_REASONS.includes(check.blocked.key)) return false;
-    return !text || traitName(trait).toLowerCase().includes(text);
+    return !text || normalizeText(traitName(trait)).includes(text);
   });
   const byCategory = new Map<string, TraitRowData[]>();
   visible

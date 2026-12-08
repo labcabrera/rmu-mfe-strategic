@@ -23,6 +23,7 @@ import {
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { resolveOptions } from '../../../services/game-rules';
 import RecruitDialog from './RecruitDialog';
+import RecruitFlaws from './RecruitFlaws';
 import RecruitStats from './RecruitStats';
 
 /**
@@ -114,6 +115,7 @@ const FactionViewRecruits: FC<{ faction: Faction; game: StrategicGame; onGoldCha
                     <MoneyDisplay gold={recruit.cost + recruit.rerollGold} color="text.secondary" />
                   </Stack>
                   <RecruitStats recruit={recruit} />
+                  <RecruitFlaws recruit={recruit} />
                   <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
                     <Button size="small" variant="contained" onClick={() => createCharacter(recruit)}>
                       {t('recruit-create-character')}
@@ -121,6 +123,7 @@ const FactionViewRecruits: FC<{ faction: Faction; game: StrategicGame; onGoldCha
                     {options.warbandMode && (
                       <Button
                         size="small"
+                        title={options.warbandFlawChance > 0 ? t('recruit-reroll-flaws-help') : undefined}
                         startIcon={<CasinoIcon />}
                         disabled={busy || gold < options.warbandRerollCost}
                         onClick={() => run(rerollRecruit(recruit.id, auth))}

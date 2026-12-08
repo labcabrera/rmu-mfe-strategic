@@ -1,6 +1,14 @@
 import { useTranslation } from 'react-i18next';
 import { Box, LinearProgress, Stack, Typography } from '@mui/material';
-import { Character, KeyValueList, KeyValueRow, Panel, SectionLabel } from '@labcabrera-rmu/rmu-react-shared-lib';
+import {
+  Character,
+  KeyValueList,
+  KeyValueRow,
+  OptionHelp,
+  OptionsHelpButton,
+  Panel,
+  SectionLabel,
+} from '@labcabrera-rmu/rmu-react-shared-lib';
 
 export function StatsPanel({ character }: { character: Character }) {
   const { t } = useTranslation();
@@ -16,8 +24,43 @@ export function StatsPanel({ character }: { character: Character }) {
     return `${armor.headAt} / ${armor.bodyAt} / ${armor.armsAt} / ${armor.legsAt}`;
   };
 
+  // What every figure of the panel is and how it is worked out, with the value of this character. The rows the panel
+  // only shows at times (overload, the dodge) are always explained.
+  const paces = Object.fromEntries(['dash', 'sprint', 'run', 'jog', 'walk', 'creep'].map((pace) => [pace, t(pace)]));
+  const help = (key: string, label: string, value?: string | number): OptionHelp => ({
+    key,
+    label,
+    value,
+    description: t(`equipment-help-${key}`, paces),
+  });
+  const helpOptions: OptionHelp[] = [
+    help('encumbrance', t('encumbrance'), `${eq.weight} / ${eq.weightAllowance} ${t('lbs')}`),
+    help('load-worn', t('load-worn'), eq.load ? `${formatWeight(eq.load.worn)} ${t('lbs')}` : undefined),
+    help('load-carried', t('load-carried'), eq.load ? `${formatWeight(eq.load.carried)} ${t('lbs')}` : undefined),
+    help('load-percent', t('load-percent'), eq.load ? `${formatWeight(eq.load.percent)} %` : undefined),
+    help('overload', t('overload'), `${Math.max(0, overload).toFixed(2)} ${t('lbs')}`),
+    help('encumbrance-penalty', t('encumbrance-penalty'), eq.encumbrancePenalty),
+    help('dodge-encumbrance', t('dodge-encumbrance'), eq.dodgeEncumbrancePenalty ?? eq.encumbrancePenalty),
+    help('armor-type', t('armor-type'), getArmorType() || undefined),
+    help('armor-encumbrance', t('armor-encumbrance'), `${eq.armorEncumbrance ?? 0} %`),
+    help('armor-base-penalty', t('armor-base-penalty'), eq.baseManeuverPenalty),
+    help('maneuver-penalty', t('maneuver-penalty'), eq.maneuverPenalty),
+    help('ranged-penalty', t('ranged-penalty'), eq.rangedPenalty),
+    help('perception-penalty', t('perception-penalty'), eq.perceptionPenalty ?? 0),
+    help('max-pace', t('max-pace'), t(character.movement.maxPace)),
+    help(
+      'movement-base-difficulty',
+      t('movement-base-difficulty'),
+      eq.movementBaseDifficulty ? t(`difficulty-${eq.movementBaseDifficulty}`) : undefined
+    ),
+  ];
+
   return (
-    <Panel variant="outlined" title={t('equipment-stats')}>
+    <Panel
+      variant="outlined"
+      title={t('equipment-stats')}
+      extra={<OptionsHelpButton title={t('equipment-stats')} label={t('equipment-stats-help')} options={helpOptions} />}
+    >
       <Box>
         <Stack direction="row" spacing={2} sx={{ justifyContent: 'space-between' }}>
           <Typography variant="body2">{t('encumbrance')}</Typography>

@@ -11,6 +11,7 @@ import {
   StatBlock,
   StrategicGame,
   useSpecializationLabel,
+  useTraitName,
 } from '@labcabrera-rmu/rmu-react-shared-lib';
 import CharacterViewMovement from '../CharacterViewMovement';
 import CharacterEquipmentButtons from '../items/CharacterEquipmentButtons';
@@ -59,6 +60,7 @@ export const CharacterOverview = ({
   const { t } = useTranslation();
   // Spec 050: specializations are catalog keys shown by their name
   const specializationLabel = useSpecializationLabel();
+  const traitName = useTraitName();
   const traitSpecializationLabel = useTraitSpecializationLabel(character.traits);
   const attackView = useAttackView();
   const seeAll = (id: CharacterSectionId) => ({ label: t('see-all'), onClick: () => go(id) });
@@ -123,8 +125,8 @@ export const CharacterOverview = ({
                 key={`${trait.traitId}-${trait.specialization ?? ''}`}
                 label={
                   trait.specialization
-                    ? `${t(trait.traitName)} (${traitSpecializationLabel(trait.specialization)})`
-                    : t(trait.traitName)
+                    ? `${traitName(trait.traitId, trait.traitName)} (${traitSpecializationLabel(trait.specialization)})`
+                    : traitName(trait.traitId, trait.traitName)
                 }
                 color={trait.isTalent ? 'primary' : 'default'}
                 variant={trait.isTalent ? 'outlined' : 'filled'}

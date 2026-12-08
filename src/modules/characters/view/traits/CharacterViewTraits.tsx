@@ -10,6 +10,7 @@ import {
   Panel,
   StrategicGame,
   TraitTypeChip,
+  useTraitName,
 } from '@labcabrera-rmu/rmu-react-shared-lib';
 import { toRoman } from '../../../services/roman-number-service';
 import MissingReferenceChip from '../../../shared/chips/MissingReferenceChip';
@@ -24,6 +25,7 @@ const CharacterViewTraits: FC<{
   strategicGame?: StrategicGame;
 }> = ({ character, setCharacter, strategicGame }) => {
   const { t } = useTranslation();
+  const traitName = useTraitName();
   const [openAddTraitDialog, setOpenAddTraitDialog] = useState(false);
   const [openTraitDialog, setOpenTraitDialog] = useState(false);
   const [characterTrait, setCharacterTrait] = useState<CharacterTrait>();
@@ -33,7 +35,7 @@ const CharacterViewTraits: FC<{
 
   const linkedTalentName = (traitId: string) => {
     const talent = character.traits.find((owned) => owned.traitId === traitId);
-    return t(traitId, { defaultValue: talent?.traitName ?? traitId });
+    return traitName(traitId, talent?.traitName);
   };
 
   const handleTraitView = (trait: CharacterTrait) => {
@@ -57,7 +59,7 @@ const CharacterViewTraits: FC<{
               >
                 <Box sx={{ flex: 1, minWidth: 0 }}>
                   <Typography variant="body2" sx={{ fontWeight: 600 }} noWrap>
-                    {t(trait.traitId, { defaultValue: trait.traitName })} {toRoman(trait.tier)}
+                    {traitName(trait.traitId, trait.traitName)} {toRoman(trait.tier)}
                   </Typography>
                   {trait.specialization && (
                     <Typography variant="caption" color="text.secondary" noWrap component="div">
@@ -73,6 +75,11 @@ const CharacterViewTraits: FC<{
                 <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center', flex: 'none' }}>
                   {trait.source === 'race' && (
                     <Chip label={t('trait-source-race')} size="small" color="primary" variant="outlined" />
+                  )}
+                  {trait.source === 'recruit' && (
+                    <Tooltip title={t('trait-source-recruit-help')}>
+                      <Chip label={t('trait-source-recruit')} size="small" color="primary" variant="outlined" />
+                    </Tooltip>
                   )}
                   {trait.missingReference && <MissingReferenceChip />}
                   {/* Spec 077: a flaw waiting for the game master, a restricted trait */}
@@ -106,6 +113,7 @@ const CharacterViewTraits: FC<{
           character={character}
           setCharacter={setCharacter}
           characterTrait={characterTrait}
+          strategicGame={strategicGame}
           open={openTraitDialog}
           onClose={() => setOpenTraitDialog(false)}
         />
