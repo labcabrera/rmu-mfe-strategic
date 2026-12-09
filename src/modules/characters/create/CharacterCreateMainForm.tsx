@@ -110,7 +110,7 @@ const CharacterCreateMainForm: FC<{
           value={formData.name}
           gender={formData.roleplay.gender}
           onChange={(value: string) => setFormData((prev) => ({ ...prev, name: value }))}
-          generateRandomRaceValue={selectedRace?.archetype ?? ''}
+          race={selectedRace ? { name: selectedRace.name, archetype: selectedRace.archetype } : undefined}
           onError={(e) => notify.error(e)}
         />
       </Grid>
